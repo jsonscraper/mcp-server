@@ -26,7 +26,8 @@
       "php tests/contract.php",
       "php tests/cli.php",
       "php tests/media.php",
-      "php tests/uptimescout.php"
+      "php tests/uptimescout.php",
+      "php tests/video-frames.php"
     ]
   },
   "homepage": "https://jsonscraper.com/mcp",

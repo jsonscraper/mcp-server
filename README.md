@@ -34,7 +34,7 @@ Add the hosted URL to ChatGPT, Claude, Codex or a Streamable HTTP MCP client. OA
 
 You can also fill both fields and select Connect directly; both licenses are verified independently. An invalid supplied key prevents approval until corrected or cleared. To add or replace licenses later, reconnect and enter the desired license keys. Existing connections keep their original entitlements until reauthorized. Never put API license keys or social passwords into chat, prompts, repository files or tool arguments.
 
-There are **54 TikTok tools** and **94 Instagram tools**. With one license, `tools/list` exposes that product's tools plus the license information tool. With both, it exposes 148 data tools plus one license information tool. Calling a cached tool without the corresponding license returns an authorization error and a linking challenge without contacting the data API.
+There are **55 TikTok tools** and **95 Instagram tools**. With one license, `tools/list` exposes that product's tools plus the license information tool. With both, it exposes 150 product tools plus one license information tool. Calling a cached tool without the corresponding license returns an authorization error and a linking challenge without contacting the data API.
 
 ## Codex
 
@@ -46,7 +46,7 @@ codex mcp login jsonscraper
 ## Install with Composer
 
 ```sh
-composer require jsonscraper/mcp-server:^0.3.7
+composer require jsonscraper/mcp-server:^0.4.0
 ```
 
 Then configure one or both product license environment variables and run `vendor/bin/jsonscraper-mcp`. Hosted OAuth clients need no local Composer installation.
@@ -78,6 +78,29 @@ Tools make bounded GET requests and do not publish posts, follow accounts, send 
 Endpoint responses may contain profile identifiers, biographies, posts, comments, metrics, contact or location fields depending on the source and endpoint. Availability and completeness are not guaranteed. This connector does not establish permission from Meta/TikTok or a legal basis for every downstream use. See the [Data Notice](https://jsonscraper.com/public-data-notice), [Privacy Policy](https://jsonscraper.com/privacy-policy) and [Privacy Request](https://jsonscraper.com/privacy/request).
 
 MCP adds no response-content cache. Underlying API cache duration depends on endpoint settings. Privacy requests require email confirmation and manual ownership review; automatic service-wide suppression and cache removal must not be assumed. Do not claim access to private messages or protected accounts.
+
+## Video frames for visual analysis
+
+`instagram_extract_video_frames` and `tiktok_extract_video_frames` download and
+decode one public video on the MCP server and return actual JPEG image blocks.
+Choose evenly spaced frames, explicit timestamps in seconds, or scene changes.
+Each call uses one product API lookup and the existing license/quota.
+
+```json
+{"name":"instagram_extract_video_frames","arguments":{"media_code":"SHORTCODE","frame_count":6}}
+```
+
+```json
+{"name":"tiktok_extract_video_frames","arguments":{"video_id":"1234567890","timestamps":[0,2.5,5]}}
+```
+
+Self-hosted extraction requires FFmpeg, ffprobe and PHP proc_open. Limits: 12
+frames, 300 seconds, 100 MiB input. Temporary media is deleted after each call;
+there is no persistent frame cache. Existing JSON tools work without FFmpeg.
+See [video frame extraction](docs/video-frames.md) for deployment, limits and
+examples. For custom ChatGPT connections, deploy the server, refresh the
+connection's tool list and start a new conversation. A GitHub release alone
+cannot update a running server or a client's saved tool catalog.
 
 ## Media preview and download links
 
@@ -120,7 +143,7 @@ Ask “Check my connected licenses” to call `jsonscraper_get_license_info`. Th
 composer test
 ```
 
-Composer package release: **0.3.7**. ChatGPT/Claude package release: **1.1.4**. The repository includes package sources under `chatgpt-plugin`, `client-plugin` and `claude-plugin`. Reviewer credentials stay in the private administration panel and are never included in public ZIPs. Review requires a walkthrough video and the publisher's verification of applicable third-party authorization.
+Composer package release: **0.4.0**. ChatGPT/Claude package release: **1.1.4**. The repository includes package sources under `chatgpt-plugin`, `client-plugin` and `claude-plugin`. Reviewer credentials stay in the private administration panel and are never included in public ZIPs. Review requires a walkthrough video and the publisher's verification of applicable third-party authorization.
 
 This is the common successor to `instagram-mcp-server` and `tiktok-mcp-server`. Product-specific hosted MCP endpoints have been retired. The TikTok and Instagram API products, licenses and response behavior remain separate.
 

@@ -1,3 +1,12 @@
+# 0.4.0
+
+- Add `instagram_extract_video_frames` and `tiktok_extract_video_frames`.
+- Return inline MCP JPEG image blocks for server-side visual analysis.
+- Support uniform sampling, explicit timestamps and scene-change detection.
+- Bound downloads/decoding, validate CDN redirects and delete temporary media.
+- Document FFmpeg requirements and ChatGPT tool-catalog refresh.
+- Keep client plugin manifests at 1.1.4: their server connection is unchanged.
+
 # 0.3.7
 
 - Add `mcp_download_url` for downloading images, video and audio as files.

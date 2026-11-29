@@ -48,6 +48,7 @@ checkMedia(MediaProxy::response([$sources[0]])===MediaProxy::response(['data'=>[
 $init=$p->dispatch(['jsonrpc'=>'2.0','id'=>0,'method'=>'initialize','params'=>[]],$credentials);
 checkMedia(str_contains($init['result']['instructions'],'mcp_download_url'),'Server instructs models to use download links');
 foreach($p->tools() as $tool){
+ if(str_ends_with($tool['name'],'_extract_video_frames'))continue; // Image tools have their own real-video suite.
  if(!str_starts_with($tool['name'],'instagram_')&&!str_starts_with($tool['name'],'tiktok_'))continue;
  checkMedia(str_contains($tool['description'],'mcp_download_url'),'Each data tool documents its download links');
  $arguments=[];foreach($tool['inputSchema']['required']??[] as $name)$arguments[$name]='fixture';
