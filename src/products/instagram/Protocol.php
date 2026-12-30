@@ -45,9 +45,21 @@ final class Protocol {
   $tool=$this->tools[$name]??null;if(!$tool)throw new \InvalidArgumentException('Unknown tool.');$schema=$tool['definition']['inputSchema'];
   foreach($schema['required'] as $key)if(!array_key_exists($key,$arguments)||$arguments[$key]==='')throw new \InvalidArgumentException('Missing parameter: '.$key);
   foreach($arguments as $key=>$value){if(!array_key_exists($key,(array)$schema['properties']))throw new \InvalidArgumentException('Unknown parameter: '.$key);if(!is_string($value)&&!is_int($value)&&!is_float($value)&&!is_bool($value))throw new \InvalidArgumentException('Use scalar query values.');if(($schema['properties']->$key['type']??null)==='string'&&!is_string($value))throw new \InvalidArgumentException('Identifiers must be strings.');if(is_string($value)&&strlen($value)>4096)throw new \InvalidArgumentException('Query parameter is too long.');if($key==='cache_timeout'&&(!is_int($value)||$value<0))throw new \InvalidArgumentException('cache_timeout must be a nonnegative integer.');}
-  try{$data=($this->fetch)($tool['entry']['path'],$arguments,$license);if(!is_array($data))throw new \RuntimeException('Expected a JSON response.');$rendered=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);if(strlen($rendered)>1024*1024)return ['isError'=>true,'content'=>[['type'=>'text','text'=>'The API response exceeds 1 MiB. Use a smaller count or a single-item endpoint.']]];
+  $entry=$tool['entry'];
+  $compatibility=$entry['compatibility']??null;
+  if($compatibility){
+   $cursor=$compatibility['legacy_cursor']??null;
+   if($cursor!==null&&($arguments[$cursor]??'')!==''){
+    throw new \InvalidArgumentException('Legacy cursor '.$cursor.' is no longer supported. Start a fresh search with '.$compatibility['replacement_tool'].'.');
+   }
+  }
+  try{$data=($this->fetch)($entry['path'],$arguments,$license);if(!is_array($data))throw new \RuntimeException('Expected a JSON response.');
+   if($compatibility&&($data['status']??null)==='ok'&&empty($data['rate_limit_reached'])){
+    $data['mcp_compatibility']=array_diff_key($compatibility,['legacy_cursor'=>true])+['pagination_supported'=>false];
+   }
+   $rendered=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);if(strlen($rendered)>1024*1024)return ['isError'=>true,'content'=>[['type'=>'text','text'=>'The API response exceeds 1 MiB. Use a smaller count or a single-item endpoint.']]];
    return ['isError'=>($data['status']??'')!=='ok'||!empty($data['rate_limit_reached']),'content'=>[['type'=>'text','text'=>$rendered]],'structuredContent'=>array_is_list($data)?['data'=>$data]:$data];
-  }catch(\Throwable $error){$status=property_exists($error,'status')?(int)$error->status:0;return ['isError'=>true,'content'=>[['type'=>'text','text'=>$status?'The API returned HTTP '.$status.'. Check your parameters, license validity and quota.':'The API request failed. Check the requested data, license and service status.']]];}
+  }catch(\Throwable $error){$status=property_exists($error,'status')?(int)$error->status:0;return ['isError'=>true,'content'=>[['type'=>'text','text'=>$status===410?'The API endpoint returned HTTP 410 Gone. Use its current replacement from the tool catalog.':($status?'The API returned HTTP '.$status.'. Check your parameters, license validity and quota.':'The API request failed. Check the requested data, license and service status.')]]];}
  }
  private function error(mixed $id,int $code,string $message): array {return ['jsonrpc'=>'2.0','id'=>$id,'error'=>['code'=>$code,'message'=>$message]];}
 }

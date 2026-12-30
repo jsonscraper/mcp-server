@@ -46,7 +46,7 @@ codex mcp login jsonscraper
 ## Install with Composer
 
 ```sh
-composer require jsonscraper/mcp-server:^0.4.0
+composer require jsonscraper/mcp-server:^0.4.1
 ```
 
 Then configure one or both product license environment variables and run `vendor/bin/jsonscraper-mcp`. Hosted OAuth clients need no local Composer installation.
@@ -143,7 +143,9 @@ Ask “Check my connected licenses” to call `jsonscraper_get_license_info`. Th
 composer test
 ```
 
-Composer package release: **0.4.0**. ChatGPT/Claude package release: **1.1.4**. The repository includes package sources under `chatgpt-plugin`, `client-plugin` and `claude-plugin`. Reviewer credentials stay in the private administration panel and are never included in public ZIPs. Review requires a walkthrough video and the publisher's verification of applicable third-party authorization.
+Instagram search now includes `instagram_gql_hashtag_medias` and `instagram_v2_location_search`. Existing tool names remain available. Reels search uses the mixed Top Search results. Hashtag feeds are ranked by relevance and the v2 aliases accept a fresh `page_id`. Use the replacement named in the tool response when migrating an old cursor.
+
+Composer package release: **0.4.1**. ChatGPT/Claude package release: **1.1.4**. The repository includes package sources under `chatgpt-plugin`, `client-plugin` and `claude-plugin`. Reviewer credentials stay in the private administration panel and are never included in public ZIPs. Review requires a walkthrough video and the publisher's verification of applicable third-party authorization.
 
 This is the common successor to `instagram-mcp-server` and `tiktok-mcp-server`. Product-specific hosted MCP endpoints have been retired. The TikTok and Instagram API products, licenses and response behavior remain separate.
 

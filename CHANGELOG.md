@@ -1,3 +1,9 @@
+# 0.4.1
+
+- Add current Instagram hashtag media and place search tools.
+- Keep existing Instagram tool names and document the current search, comment and follower responses. Reject retired cursors before making an API request.
+- Report HTTP 410 as a retired endpoint.
+
 # 0.4.0
 
 - Add `instagram_extract_video_frames` and `tiktok_extract_video_frames`.

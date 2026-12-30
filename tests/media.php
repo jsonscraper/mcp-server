@@ -54,9 +54,10 @@ foreach($p->tools() as $tool){
  $arguments=[];foreach($tool['inputSchema']['required']??[] as $name)$arguments[$name]='fixture';
  $reply=$p->dispatch(['jsonrpc'=>'2.0','id'=>1,'method'=>'tools/call','params'=>['name'=>$tool['name'],'arguments'=>$arguments]],$credentials);
  checkMedia(empty($reply['result']['isError']),'Fixture tool succeeds: '.$tool['name']);
- checkMedia($reply['result']['structuredContent']===$expected,'All nested media proxied: '.$tool['name']);
- checkMedia(json_decode($reply['result']['content'][0]['text'],true,128,JSON_THROW_ON_ERROR)===$expected,'Text JSON matches structured result: '.$tool['name']);$dataTools++;
+ $data=$reply['result']['structuredContent'];
+ checkMedia(array_diff_key($data,['mcp_compatibility'=>true])===$expected,'All nested media proxied: '.$tool['name']);
+ checkMedia(json_decode($reply['result']['content'][0]['text'],true,128,JSON_THROW_ON_ERROR)===$data,'Text JSON matches structured result: '.$tool['name']);$dataTools++;
 }
-checkMedia($dataTools===148&&$calls===148,'Every data tool tested; rewriting never makes another API call');
+checkMedia($dataTools===150&&$calls===150,'Every data tool tested; rewriting never makes another API call');
 $error=['isError'=>true,'content'=>[['type'=>'text','text'=>'Upstream error.']]];checkMedia(MediaProxy::result($error)===$error,'Plain errors remain unchanged');
 echo "Media links: $checks checks passed across all $dataTools data tools, nested media, signatures, JSON parity and unchanged non-media fields.\n";
